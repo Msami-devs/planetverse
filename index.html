@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b18">
+  <meta name="description" content="Explore the Sun and the eight planets of our solar system.">
+  <title>Orbit — Explore Our Solar System</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f3ff;
+      --muted: #a7a5bc;
+      --panel: rgba(20, 23, 45, .78);
+      --line: rgba(196, 190, 255, .13);
+      --violet: #a78bfa;
+      --cyan: #76e4f7;
+      --page: #080b18;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 75% 9%, rgba(87, 67, 151, .2), transparent 33rem),
+        radial-gradient(ellipse at 12% 39%, rgba(36, 76, 130, .13), transparent 31rem),
+        var(--page);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    .eyebrow {
+      color: var(--cyan);
+      font-size: .73rem;
+      font-weight: 750;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      background: rgba(8, 11, 24, .8);
+      backdrop-filter: blur(18px);
+    }
+    .nav {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; }
+    .brand-mark {
+      width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+      color: #19132b; background: linear-gradient(135deg, #ffe7a3, #ff9a55);
+      box-shadow: 0 0 24px rgba(255, 180, 90, .38);
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; color: #c5c2d7; font-size: .84rem; }
+    .nav-links a { transition: color .2s ease; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--cyan); }
+    .nav-cta, .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border: 1px solid rgba(190, 173, 255, .32);
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(145, 117, 239, .13);
+      transition: transform .22s ease, background .22s ease, box-shadow .22s ease;
+    }
+    .nav-cta { padding: 9px 16px; font-size: .82rem; }
+    .button { padding: 12px 19px; font-size: .9rem; font-weight: 650; }
+    .nav-cta:hover, .button:hover { transform: translateY(-3px); background: rgba(145, 117, 239, .28); box-shadow: 0 10px 28px rgba(122, 91, 220, .2); }
+
+    .hero {
+      min-height: 650px;
+      display: grid;
+      grid-template-columns: 1fr 1.02fr;
+      align-items: center;
+      gap: 28px;
+      padding: 65px 0 77px;
+    }
+    .hero-copy { position: relative; z-index: 2; animation: rise-in .8s both; }
+    h1 { max-width: 650px; margin: 15px 0 20px; font-size: clamp(3.2rem, 7vw, 6rem); line-height: .99; letter-spacing: -.065em; }
+    h1 span { color: #b6a0ff; text-shadow: 0 0 38px rgba(168, 139, 250, .27); }
+    .hero-copy > p { max-width: 510px; margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 30px; }
+    .button.primary { border-color: transparent; background: linear-gradient(110deg, #9879f7, #6d79e9); box-shadow: 0 8px 30px rgba(128, 103, 232, .25); }
+    .button.primary:hover { background: linear-gradient(110deg, #aa90ff, #7d8bff); }
+    .hero-note { display: flex; align-items: center; gap: 9px; margin-top: 29px; color: #8f8ca6; font-size: .8rem; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #71edc1; box-shadow: 0 0 12px #71edc1; }
+
+    .system-stage { position: relative; min-height: 490px; display: grid; place-items: center; isolation: isolate; }
+    .system-stage::before, .system-stage::after {
+      position: absolute; z-index: -1; content: ""; border-radius: 50%;
+      background-image: radial-gradient(1px 1px at 15% 23%, #fff 50%, transparent 100%), radial-gradient(1px 1px at 66% 11%, #c1b5ff 50%, transparent 100%), radial-gradient(1px 1px at 83% 75%, #fff 50%, transparent 100%), radial-gradient(1px 1px at 34% 87%, #d2e7ff 50%, transparent 100%), radial-gradient(1px 1px at 54% 49%, #fff 50%, transparent 100%);
+      background-size: 190px 170px;
+      inset: 3%;
+      opacity: .63;
+    }
+    .system-stage::after { inset: 10% -8%; opacity: .28; background-size: 260px 230px; }
+    .orbit {
+      position: absolute; border: 1px solid rgba(183, 177, 235, .13); border-radius: 50%;
+      width: var(--orbit); height: var(--orbit); animation: orbit-breathe 7s ease-in-out infinite alternate;
+    }
+    .orbit:nth-child(2) { animation-delay: -1s; }
+    .orbit:nth-child(3) { animation-delay: -2s; }
+    .orbit:nth-child(4) { animation-delay: -3s; }
+    .orbit:nth-child(5) { animation-delay: -4s; }
+    .orbit:nth-child(6) { animation-delay: -5s; }
+    .sun {
+      position: absolute; z-index: 2; width: 82px; height: 82px; border-radius: 50%;
+      background: radial-gradient(circle at 34% 31%, #fff3bd, #ffca60 42%, #f47e36 76%);
+      box-shadow: 0 0 32px 10px rgba(255, 183, 82, .25), 0 0 100px 24px rgba(255, 147, 63, .18);
+      animation: sun-pulse 4s ease-in-out infinite;
+    }
+    .planet-dot { position: absolute; top: 50%; left: -5px; width: var(--size); height: var(--size); border-radius: 50%; background: var(--color); box-shadow: 0 0 14px color-mix(in srgb, var(--color), transparent 40%); }
+    .planet-dot:nth-child(2) { left: auto; right: 4%; top: 17%; }
+    .planet-dot:nth-child(3) { top: auto; bottom: 4%; left: 25%; }
+    .stage-caption {
+      position: absolute; right: 3%; bottom: 6%; padding: 12px 15px;
+      border: 1px solid var(--line); border-radius: 13px; color: #a9a6bd;
+      background: rgba(15, 17, 35, .76); font-size: .76rem; backdrop-filter: blur(10px);
+    }
+    .stage-caption strong { display: block; color: var(--ink); font-size: .9rem; }
+
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: rgba(19, 21, 41, .57); }
+    .fact { padding: 5px 16px; border-right: 1px solid var(--line); }
+    .fact:last-child { border: 0; }
+    .fact strong { display: block; font-size: 1.13rem; }
+    .fact span { color: var(--muted); font-size: .78rem; }
+
+    section { scroll-margin-top: 92px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+    .section-heading h2 { margin: 8px 0 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -.045em; }
+    .section-heading p { max-width: 400px; margin: 0; color: var(--muted); font-size: .9rem; }
+    .explore { padding: 112px 0 96px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+    .filter {
+      padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: #aaa7be;
+      background: transparent; cursor: pointer; font-size: .79rem; transition: .2s ease;
+    }
+    .filter:hover, .filter.active { border-color: rgba(167,139,250,.62); color: #f5f3ff; background: rgba(167,139,250,.15); }
+    .planet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+    .planet-card {
+      --accent: #b7a1ff;
+      position: relative; min-height: 255px; overflow: hidden; padding: 20px;
+      border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(28, 30, 55, .91), rgba(15, 17, 34, .82));
+      transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+      animation: rise-in .5s both;
+    }
+    .planet-card::after { position: absolute; content: ""; width: 150px; height: 150px; top: -64px; right: -54px; border-radius: 50%; background: var(--accent); opacity: .09; filter: blur(18px); transition: opacity .25s ease, transform .35s ease; }
+    .planet-card:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--accent), transparent 48%); box-shadow: 0 18px 45px rgba(0,0,0,.24); }
+    .planet-card:hover::after { opacity: .2; transform: scale(1.3); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .planet-art { position: relative; width: 58px; height: 58px; border-radius: 50%; margin: 2px 0 17px; background: var(--planet); box-shadow: inset -10px -8px 12px rgba(0,0,0,.35), 0 0 28px color-mix(in srgb, var(--planet), transparent 70%); }
+    .planet-art.ringed::after { position: absolute; content: ""; width: 85px; height: 22px; top: 18px; left: -14px; border: 3px solid rgba(232, 209, 157, .72); border-radius: 50%; transform: rotate(-18deg); }
+    .planet-art.striped { background: repeating-linear-gradient(175deg, #eac68c 0 7px, #b97856 8px 13px, #f3d9a1 14px 19px); }
+    .planet-art.sun-art { background: radial-gradient(circle at 35% 31%, #fff1bb, #ffbd4f 50%, #ee7633); }
+    .planet-index { color: #77758e; font-size: .73rem; font-weight: 700; letter-spacing: .12em; }
+    .planet-card h3 { margin: 0 0 2px; font-size: 1.2rem; }
+    .type { color: var(--accent); font-size: .72rem; font-weight: 650; }
+    .card-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; margin: 15px 0 0; padding-top: 13px; border-top: 1px solid var(--line); }
+    .card-facts span { display: block; color: #858299; font-size: .65rem; }
+    .card-facts strong { display: block; color: #dedbea; font-size: .76rem; font-weight: 600; }
+    .planet-card[hidden] { display: none; }
+    .card-link { position: absolute; inset: 0; border-radius: inherit; }
+    .planet-card:focus-within { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    .sun-section { padding: 0 0 96px; }
+    .sun-panel {
+      position: relative; display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 28px;
+      overflow: hidden; padding: 38px 44px; border: 1px solid rgba(255, 192, 106, .19); border-radius: 23px;
+      background: radial-gradient(ellipse at 11% 50%, rgba(249, 159, 73, .13), transparent 35%), linear-gradient(130deg, rgba(35, 29, 42, .94), rgba(18, 19, 38, .92));
+    }
+    .sun-panel h2 { margin: 8px 0 13px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -.045em; }
+    .sun-panel p { margin: 0; color: var(--muted); }
+    .sun-orb { position: relative; width: 160px; height: 160px; margin: auto; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff3bb, #ffc558 43%, #fa843a 75%); box-shadow: 0 0 60px 18px rgba(255, 167, 66, .18), 0 0 150px 36px rgba(255, 122, 57, .12); animation: sun-pulse 4s ease-in-out infinite; }
+    .sun-orb::before, .sun-orb::after { position: absolute; content: ""; inset: -23px; border: 1px solid rgba(255, 194, 110, .2); border-radius: 50%; }
+    .sun-orb::after { inset: -42px; opacity: .55; }
+    .sun-data { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .sun-data div { padding: 13px 15px; border: 1px solid rgba(255,255,255,.08); border-radius: 13px; background: rgba(5, 7, 17, .24); }
+    .sun-data span { display: block; color: #9994a8; font-size: .7rem; }
+    .sun-data strong { font-size: .87rem; }
+
+    .about { padding: 12px 0 100px; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .info-box { padding: 23px; border: 1px solid var(--line); border-radius: 17px; background: rgba(20, 23, 45, .6); }
+    .info-box h3 { margin: 0 0 8px; font-size: 1.06rem; }
+    .info-box p { margin: 0; color: var(--muted); font-size: .87rem; }
+    footer { border-top: 1px solid rgba(255,255,255,.07); padding: 24px 0 34px; color: #89869c; font-size: .78rem; }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+    @keyframes rise-in { from { opacity: 0; transform: translateY(17px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes sun-pulse { 50% { transform: scale(1.045); filter: brightness(1.08); } }
+    @keyframes orbit-breathe { to { opacity: .52; transform: scale(1.025); } }
+    @media (max-width: 900px) {
+      .nav-links { gap: 13px; font-size: .76rem; }
+      .hero { grid-template-columns: 1fr 1fr; min-height: 580px; }
+      .planet-grid { grid-template-columns: repeat(2, 1fr); }
+      .sun-panel { padding: 32px; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 32px, 540px); }
+      .nav { min-height: 64px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 0; padding: 66px 0 45px; }
+      h1 { font-size: clamp(3.25rem, 16vw, 5rem); }
+      .system-stage { min-height: 360px; margin: -5px -25px 0; }
+      .facts { grid-template-columns: repeat(2, 1fr); gap: 13px 0; padding: 14px; }
+      .fact:nth-child(2) { border-right: 0; }
+      .fact:nth-child(3), .fact:nth-child(4) { border-top: 1px solid var(--line); padding-top: 12px; }
+      .explore { padding: 82px 0 70px; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 12px; }
+      .planet-grid { gap: 10px; }
+      .planet-card { min-height: 242px; padding: 15px; }
+      .sun-panel { grid-template-columns: 1fr; padding: 28px 22px; }
+      .sun-orb { width: 120px; height: 120px; }
+      .sun-panel .sun-visual { order: -1; padding: 14px; }
+      .about-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="Orbit home"><span class="brand-mark" aria-hidden="true">✦</span> ORBIT</a>
+      <div class="nav-links">
+        <a href="#sun">The Sun</a>
+        <a href="#planets">Planets</a>
+        <a href="#mercury">Mercury</a>
+        <a href="#venus">Venus</a>
+        <a href="#earth">Earth</a>
+        <a href="#mars">Mars</a>
+        <a href="#jupiter">Jupiter</a>
+        <a href="#saturn">Saturn</a>
+        <a href="#uranus">Uranus</a>
+        <a href="#neptune">Neptune</a>
+      </div>
+      <a class="nav-cta" href="#planets">Start exploring <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow">Our neighborhood in space</div>
+        <h1>One star.<br>Eight <span>worlds.</span></h1>
+        <p>Meet the Sun and the planets that travel around it. Explore their worlds, compare their characteristics, and find your place in the cosmic neighborhood.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#planets">Explore the planets <span aria-hidden="true">↓</span></a>
+          <a class="button" href="#sun">Meet the Sun</a>
+        </div>
+        <div class="hero-note"><span class="live-dot" aria-hidden="true"></span> A guided tour of our solar system</div>
+      </div>
+      <div class="system-stage" role="img" aria-label="Illustration of the Sun surrounded by the orbits of planets">
+        <div class="orbit" style="--orbit: 25%;"><i class="planet-dot" style="--size:5px;--color:#b9a078"></i></div>
+        <div class="orbit" style="--orbit: 39%;"><i class="planet-dot" style="--size:8px;--color:#e8bc83"></i></div>
+        <div class="orbit" style="--orbit: 54%;"><i class="planet-dot" style="--size:9px;--color:#75a9e8"></i></div>
+        <div class="orbit" style="--orbit: 69%;"><i class="planet-dot" style="--size:7px;--color:#d27e61"></i></div>
+        <div class="orbit" style="--orbit: 84%;"><i class="planet-dot" style="--size:16px;--color:#d6a77d"></i></div>
+        <div class="orbit" style="--orbit: 99%;"><i class="planet-dot" style="--size:14px;--color:#dbbf8f"></i></div>
+        <div class="orbit" style="--orbit: 114%;"><i class="planet-dot" style="--size:11px;--color:#90d9df"></i></div>
+        <div class="orbit" style="--orbit: 129%;"><i class="planet-dot" style="--size:11px;--color:#6387e8"></i></div>
+        <div class="sun"></div>
+        <div class="stage-caption"><strong>Our solar system</strong>Not to scale · 1 star + 8 planets</div>
+      </div>
+      <div class="facts" aria-label="Solar system quick facts">
+        <div class="fact"><strong>4.6 billion</strong><span>Years since formation</span></div>
+        <div class="fact"><strong>8 planets</strong><span>Orbiting our star</span></div>
+        <div class="fact"><strong>1 star</strong><span>The Sun at the center</span></div>
+        <div class="fact"><strong>4 inner worlds</strong><span>Rocky terrestrial planets</span></div>
+      </div>
+    </section>
+
+    <section class="explore wrap" id="planets">
+      <div class="section-heading">
+        <div><div class="eyebrow">The planetary lineup</div><h2>Worlds in orbit</h2></div>
+        <p>From small, rocky neighbors to enormous giants, every planet has a story written in its atmosphere, surface, and orbit.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter planets by classification">
+        <button class="filter active" type="button" data-filter="all" aria-pressed="true">All planets</button>
+        <button class="filter" type="button" data-filter="terrestrial" aria-pressed="false">Terrestrial</button>
+        <button class="filter" type="button" data-filter="gas" aria-pressed="false">Gas giants</button>
+        <button class="filter" type="button" data-filter="ice" aria-pressed="false">Ice giants</button>
+      </div>
+      <div class="planet-grid">
+        <article class="planet-card" id="mercury" data-class="terrestrial" style="--accent:#c8b398;--planet:radial-gradient(circle at 35% 30%,#e0d1b4,#887a6c 72%);">
+          <a class="card-link" href="#mercury" aria-label="Mercury, terrestrial planet"></a>
+          <div class="card-top"><div class="planet-art"></div><span class="planet-index">01 / 08</span></div>
+          <h3>Mercury</h3><div class="type">Terrestrial · Rocky</div>
+          <div class="card-facts"><div><span>Solar orbit</span><strong>88 Earth days</strong></div><div><span>Mean distance</span><strong>57.9 million km</strong></div><div><span>Diameter</span><strong>4,879 km</strong></div><div><span>Moons</span><strong>0</strong></div></div>
+        </article>
+        <article class="planet-card" id="venus" data-class="terrestrial" style="--accent:#f0bb83;--planet:radial-gradient(circle at 30% 28%,#ffe0a2,#bb7543 74%);">
+          <a class="card-link" href="#venus" aria-label="Venus, terrestrial planet"></a>
+          <div class="card-top"><div class="planet-art"></div><span class="planet-index">02 / 08</span></div>
+          <h3>Venus</h3><div class="type">Terrestrial · Rocky</div>
+          <div class="card-facts"><div><span>Solar orbit</span><strong>225 Earth days</strong></div><div><span>Mean distance</span><strong>108.2 million km</strong></div><div><span>Diameter</span><strong>12,104 km</strong></div><div><span>Moons</span><strong>0</strong></div></div>
+        </article>
+        <article class="planet-card" id="earth" data-class="terrestrial" style="--accent:#77b9f1;--planet:radial-gradient(circle at 30% 25%,#b4e7ff 0 16%,#4c9a65 17% 27%,#388cdb 28% 65%,#203f8d 82%);">
+          <a class="card-link" href="#earth" aria-label="Earth, terrestrial planet"></a>
+          <div class="card-top"><div class="planet-art"></div><span class="planet-index">03 / 08</span></div>
+          <h3>Earth</h3><div class="type">Terrestrial · Rocky</div>
+          <div class="card-facts"><div><span>Solar orbit</span><strong>365.25 days</strong></div><div><span>Mean distance</span><strong>149.6 million km</strong></div><div><span>Diameter</span><strong>12,742 km</strong></div><div><span>Moons</span><strong>1</strong></div></div>
+        </article>
+        <article class="planet-card" id="mars" data-class="terrestrial" style="--accent:#e99574;--planet:radial-gradient(circle at 30% 25%,#ffc59c,#c45b42 62%,#7d342c);">
+          <a class="card-link" href="#mars" aria-label="Mars, terrestrial planet"></a>
+          <div class="card-top"><div class="planet-art"></div><span class="planet-index">04 / 08</span></div>
+          <h3>Mars</h3><div class="type">Terrestrial · Rocky</div>
+          <div class="card-facts"><div><span>Solar orbit</span><strong>687 Earth days</strong></div><div><span>Mean distance</span><strong>227.9 million km</strong></div><div><span>Diameter</span><strong>6,779 km</strong></div><div><span>Moons</span><strong>2</strong></div></div>
+        </article>
+        <article class="planet-card" id="jupiter" data-class="gas" style="--accent:#e6bf95;--planet:repeating-linear-gradient(175deg,#e9d2a7 0 8px,#b98360 9px 16px,#f0dec0 17px 23px);">
+          <a class="card-link" href="#jupiter" aria-label="Jupiter, gas giant"></a>
+          <div class="card-top"><div class="planet-art striped"></div><span class="planet-index">05 / 08</span></div>
+          <h3>Jupiter</h3><div class="type">Gas giant</div>
+          <div class="card-facts"><div><span>Solar orbit</span><strong>11.86 Earth years</strong></div><div><span>Mean distance</span><strong>778.6 million km</strong></div><div><span>Diameter</span><strong>139,820 km</strong></div><div><span>Known moons</span><strong>101</strong></div></div>
+        </article>
+        <article class="planet-card" id="saturn" data-class="gas" style="--accent:#edcf98;--planet:radial-gradient(circle at 30% 28%,#f6e1aa,#bd9862 75%);">
+          <a class="card-link" href="#saturn" aria-label="Saturn, gas giant"></a>
+          <div class="card-top"><div class="planet-art ringed"></div><span class="planet-index">06 / 08</span></div>
+          <h3>Saturn</h3><div class="type">Gas giant · Ringed</div>
+          <div class="card-facts"><div><span>Solar orbit</span><strong>29.45 Earth years</strong></div><div><span>Mean distance</span><strong>1.43 billion km</strong></div><div><span>Diameter</span><strong>116,460 km</strong></div><div><span>Known moons</span><strong>274</strong></div></div>
+        </article>
+        <article class="planet-card" id="uranus" data-class="ice" style="--accent:#9ee4e5;--planet:radial-gradient(circle at 30% 28%,#d1ffff,#72c7d0 75%);">
+          <a class="card-link" href="#uranus" aria-label="Uranus, ice giant"></a>
+          <div class="card-top"><div class="planet-art"></div><span class="planet-index">07 / 08</span></div>
+          <h3>Uranus</h3><div class="type">Ice giant</div>
+          <div class="card-facts"><div><span>Solar orbit</span><strong>84 Earth years</strong></div><div><span>Mean distance</span><strong>2.87 billion km</strong></div><div><span>Diameter</span><strong>50,724 km</strong></div><div><span>Known moons</span><strong>28</strong></div></div>
+        </article>
+        <article class="planet-card" id="neptune" data-class="ice" style="--accent:#8ea8ff;--planet:radial-gradient(circle at 30% 28%,#abc4ff,#4167d6 72%,#283e9b);">
+          <a class="card-link" href="#neptune" aria-label="Neptune, ice giant"></a>
+          <div class="card-top"><div class="planet-art"></div><span class="planet-index">08 / 08</span></div>
+          <h3>Neptune</h3><div class="type">Ice giant</div>
+          <div class="card-facts"><div><span>Solar orbit</span><strong>164.8 Earth years</strong></div><div><span>Mean distance</span><strong>4.50 billion km</strong></div><div><span>Diameter</span><strong>49,244 km</strong></div><div><span>Known moons</span><strong>16</strong></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sun-section wrap" id="sun">
+      <div class="sun-panel">
+        <div class="sun-visual"><div class="sun-orb" role="img" aria-label="Illustration of the Sun"></div></div>
+        <div>
+          <div class="eyebrow">The star at the center</div>
+          <h2>All paths lead to the Sun.</h2>
+          <p>Our solar system’s star is a nearly perfect sphere of hot plasma. Its gravity holds the planets in orbit, while its light and heat make life on Earth possible.</p>
+          <div class="sun-data" style="margin-top:20px">
+            <div><span>Classification</span><strong>G-type main-sequence star</strong></div>
+            <div><span>Age</span><strong>About 4.6 billion years</strong></div>
+            <div><span>Diameter</span><strong>About 1.39 million km</strong></div>
+            <div><span>Surface temperature</span><strong>About 5,500 °C</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about wrap" id="about">
+      <div class="section-heading">
+        <div><div class="eyebrow">A little perspective</div><h2>How our system fits together</h2></div>
+      </div>
+      <div class="about-grid">
+        <article class="info-box"><h3>Four rocky inner planets</h3><p>Mercury, Venus, Earth, and Mars have solid surfaces and are relatively small. They orbit closer to the Sun, inside the asteroid belt.</p></article>
+        <article class="info-box"><h3>Four giant outer planets</h3><p>Jupiter and Saturn are gas giants; Uranus and Neptune are ice giants. All four have rings and many moons, and orbit beyond the asteroid belt.</p></article>
+        <article class="info-box"><h3>What does “orbit” mean?</h3><p>An orbit is the curved path an object follows around another object due to gravity. The planets travel around the Sun in slightly elliptical paths.</p></article>
+        <article class="info-box"><h3>Just the Sun’s planets</h3><p>This guide focuses on the Sun and its eight recognized planets. Dwarf planets, moons, comets, and other small bodies are not included in the planet lineup.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-row wrap"><span>ORBIT · A field guide to our solar system</span><span>Planet data is approximate; moon counts can change as new discoveries are confirmed.</span></div>
+  </footer>
+  <script>
+    const filterButtons = document.querySelectorAll(".filter");
+    const planetCards = document.querySelectorAll(".planet-card");
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const selected = button.dataset.filter;
+        filterButtons.forEach((item) => {
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+        planetCards.forEach((card) => {
+          card.hidden = selected !== "all" && card.dataset.class !== selected;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
