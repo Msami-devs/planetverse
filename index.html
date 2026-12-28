@@ -64,10 +64,14 @@
       width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
       color: #19132b; background: linear-gradient(135deg, #ffe7a3, #ff9a55);
       box-shadow: 0 0 24px rgba(255, 180, 90, .38);
+      transition: transform .35s cubic-bezier(.2,.75,.25,1), box-shadow .35s ease;
     }
+    .brand:hover .brand-mark { transform: rotate(12deg) scale(1.08); box-shadow: 0 0 30px rgba(255, 180, 90, .56); }
     .nav-links { display: flex; align-items: center; gap: 22px; color: #c5c2d7; font-size: .84rem; }
-    .nav-links a { transition: color .2s ease; }
+    .nav-links a { position: relative; transition: color .22s ease, transform .22s ease; }
+    .nav-links a::after { position: absolute; content: ""; right: 0; bottom: -7px; left: 0; height: 1px; background: var(--cyan); transform: scaleX(0); transition: transform .25s ease; transform-origin: right; }
     .nav-links a:hover, .nav-links a:focus-visible { color: var(--cyan); }
+    .nav-links a:hover::after, .nav-links a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
     .nav-cta, .button {
       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
       border: 1px solid rgba(190, 173, 255, .32);
@@ -95,8 +99,9 @@
     .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 30px; }
     .button.primary { border-color: transparent; background: linear-gradient(110deg, #9879f7, #6d79e9); box-shadow: 0 8px 30px rgba(128, 103, 232, .25); }
     .button.primary:hover { background: linear-gradient(110deg, #aa90ff, #7d8bff); }
+    .button:focus-visible, .nav-cta:focus-visible, .filter:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
     .hero-note { display: flex; align-items: center; gap: 9px; margin-top: 29px; color: #8f8ca6; font-size: .8rem; }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #71edc1; box-shadow: 0 0 12px #71edc1; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #71edc1; box-shadow: 0 0 12px #71edc1; animation: live-pulse 2.4s ease-in-out infinite; }
 
     .system-stage { position: relative; min-height: 490px; display: grid; place-items: center; isolation: isolate; }
     .system-stage::before, .system-stage::after {
@@ -109,13 +114,16 @@
     .system-stage::after { inset: 10% -8%; opacity: .28; background-size: 260px 230px; }
     .orbit {
       position: absolute; border: 1px solid rgba(183, 177, 235, .13); border-radius: 50%;
-      width: var(--orbit); height: var(--orbit); animation: orbit-breathe 7s ease-in-out infinite alternate;
+      width: var(--orbit); height: var(--orbit); animation: orbit-spin var(--speed, 34s) linear infinite;
     }
-    .orbit:nth-child(2) { animation-delay: -1s; }
-    .orbit:nth-child(3) { animation-delay: -2s; }
-    .orbit:nth-child(4) { animation-delay: -3s; }
-    .orbit:nth-child(5) { animation-delay: -4s; }
-    .orbit:nth-child(6) { animation-delay: -5s; }
+    .orbit:nth-child(1) { --speed: 17s; }
+    .orbit:nth-child(2) { --speed: 22s; }
+    .orbit:nth-child(3) { --speed: 29s; }
+    .orbit:nth-child(4) { --speed: 36s; }
+    .orbit:nth-child(5) { --speed: 43s; }
+    .orbit:nth-child(6) { --speed: 51s; }
+    .orbit:nth-child(7) { --speed: 60s; }
+    .orbit:nth-child(8) { --speed: 70s; }
     .sun {
       position: absolute; z-index: 2; width: 82px; height: 82px; border-radius: 50%;
       background: radial-gradient(circle at 34% 31%, #fff3bd, #ffca60 42%, #f47e36 76%);
@@ -123,8 +131,6 @@
       animation: sun-pulse 4s ease-in-out infinite;
     }
     .planet-dot { position: absolute; top: 50%; left: -5px; width: var(--size); height: var(--size); border-radius: 50%; background: var(--color); box-shadow: 0 0 14px color-mix(in srgb, var(--color), transparent 40%); }
-    .planet-dot:nth-child(2) { left: auto; right: 4%; top: 17%; }
-    .planet-dot:nth-child(3) { top: auto; bottom: 4%; left: 25%; }
     .stage-caption {
       position: absolute; right: 3%; bottom: 6%; padding: 12px 15px;
       border: 1px solid var(--line); border-radius: 13px; color: #a9a6bd;
@@ -132,7 +138,8 @@
     }
     .stage-caption strong { display: block; color: var(--ink); font-size: .9rem; }
 
-    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: rgba(19, 21, 41, .57); }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: rgba(19, 21, 41, .57); transition: border-color .3s ease, background .3s ease, box-shadow .3s ease; }
+    .facts:hover { border-color: rgba(196,190,255,.24); background: rgba(24,27,51,.72); box-shadow: 0 18px 50px rgba(0,0,0,.16); }
     .fact { padding: 5px 16px; border-right: 1px solid var(--line); }
     .fact:last-child { border: 0; }
     .fact strong { display: block; font-size: 1.13rem; }
@@ -146,23 +153,35 @@
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
     .filter {
       padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: #aaa7be;
-      background: transparent; cursor: pointer; font-size: .79rem; transition: .2s ease;
+      background: transparent; cursor: pointer; font-size: .79rem; transition: transform .22s ease, color .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
     }
-    .filter:hover, .filter.active { border-color: rgba(167,139,250,.62); color: #f5f3ff; background: rgba(167,139,250,.15); }
+    .filter:hover { transform: translateY(-2px); border-color: rgba(167,139,250,.62); color: #f5f3ff; background: rgba(167,139,250,.12); }
+    .filter.active { border-color: rgba(167,139,250,.62); color: #f5f3ff; background: rgba(167,139,250,.15); box-shadow: 0 8px 22px rgba(122,91,220,.12); }
     .planet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
     .planet-card {
       --accent: #b7a1ff;
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
       position: relative; min-height: 255px; overflow: hidden; padding: 20px;
       border: 1px solid var(--line); border-radius: 18px;
       background: linear-gradient(145deg, rgba(28, 30, 55, .91), rgba(15, 17, 34, .82));
-      transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+      transition: transform .35s cubic-bezier(.2,.75,.25,1), border-color .28s ease, box-shadow .28s ease;
       animation: rise-in .5s both;
     }
+    .planet-card:nth-child(2) { animation-delay: .06s; }
+    .planet-card:nth-child(3) { animation-delay: .12s; }
+    .planet-card:nth-child(4) { animation-delay: .18s; }
+    .planet-card:nth-child(5) { animation-delay: .24s; }
+    .planet-card:nth-child(6) { animation-delay: .30s; }
+    .planet-card:nth-child(7) { animation-delay: .36s; }
+    .planet-card:nth-child(8) { animation-delay: .42s; }
     .planet-card::after { position: absolute; content: ""; width: 150px; height: 150px; top: -64px; right: -54px; border-radius: 50%; background: var(--accent); opacity: .09; filter: blur(18px); transition: opacity .25s ease, transform .35s ease; }
-    .planet-card:hover { transform: translateY(-6px); border-color: color-mix(in srgb, var(--accent), transparent 48%); box-shadow: 0 18px 45px rgba(0,0,0,.24); }
+    .planet-card:hover { transform: perspective(900px) translateY(-7px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)); border-color: color-mix(in srgb, var(--accent), transparent 48%); box-shadow: 0 22px 48px rgba(0,0,0,.28); }
     .planet-card:hover::after { opacity: .2; transform: scale(1.3); }
+    .planet-card.is-entering { animation: card-enter .38s cubic-bezier(.2,.75,.25,1) both; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
     .planet-art { position: relative; width: 58px; height: 58px; border-radius: 50%; margin: 2px 0 17px; background: var(--planet); box-shadow: inset -10px -8px 12px rgba(0,0,0,.35), 0 0 28px color-mix(in srgb, var(--planet), transparent 70%); }
+    .planet-card:hover .planet-art { animation: planet-float 2.2s ease-in-out infinite; }
     .planet-art.ringed::after { position: absolute; content: ""; width: 85px; height: 22px; top: 18px; left: -14px; border: 3px solid rgba(232, 209, 157, .72); border-radius: 50%; transform: rotate(-18deg); }
     .planet-art.striped { background: repeating-linear-gradient(175deg, #eac68c 0 7px, #b97856 8px 13px, #f3d9a1 14px 19px); }
     .planet-art.sun-art { background: radial-gradient(circle at 35% 31%, #fff1bb, #ffbd4f 50%, #ee7633); }
@@ -181,7 +200,9 @@
       position: relative; display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 28px;
       overflow: hidden; padding: 38px 44px; border: 1px solid rgba(255, 192, 106, .19); border-radius: 23px;
       background: radial-gradient(ellipse at 11% 50%, rgba(249, 159, 73, .13), transparent 35%), linear-gradient(130deg, rgba(35, 29, 42, .94), rgba(18, 19, 38, .92));
+      transition: border-color .35s ease, box-shadow .35s ease, transform .35s ease;
     }
+    .sun-panel:hover { border-color: rgba(255,192,106,.34); box-shadow: 0 22px 58px rgba(0,0,0,.22); transform: translateY(-3px); }
     .sun-panel h2 { margin: 8px 0 13px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -.045em; }
     .sun-panel p { margin: 0; color: var(--muted); }
     .sun-orb { position: relative; width: 160px; height: 160px; margin: auto; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff3bb, #ffc558 43%, #fa843a 75%); box-shadow: 0 0 60px 18px rgba(255, 167, 66, .18), 0 0 150px 36px rgba(255, 122, 57, .12); animation: sun-pulse 4s ease-in-out infinite; }
@@ -194,7 +215,8 @@
 
     .about { padding: 12px 0 100px; }
     .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .info-box { padding: 23px; border: 1px solid var(--line); border-radius: 17px; background: rgba(20, 23, 45, .6); }
+    .info-box { padding: 23px; border: 1px solid var(--line); border-radius: 17px; background: rgba(20, 23, 45, .6); transition: transform .28s ease, border-color .28s ease, background .28s ease; }
+    .info-box:hover { transform: translateY(-4px); border-color: rgba(167,139,250,.28); background: rgba(24,27,51,.78); }
     .info-box h3 { margin: 0 0 8px; font-size: 1.06rem; }
     .info-box p { margin: 0; color: var(--muted); font-size: .87rem; }
     footer { border-top: 1px solid rgba(255,255,255,.07); padding: 24px 0 34px; color: #89869c; font-size: .78rem; }
@@ -202,7 +224,12 @@
 
     @keyframes rise-in { from { opacity: 0; transform: translateY(17px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes sun-pulse { 50% { transform: scale(1.045); filter: brightness(1.08); } }
-    @keyframes orbit-breathe { to { opacity: .52; transform: scale(1.025); } }
+    @keyframes orbit-spin { to { transform: rotate(360deg); } }
+    @keyframes live-pulse { 50% { opacity: .55; box-shadow: 0 0 18px #71edc1; } }
+    @keyframes planet-float { 50% { transform: translateY(-4px) scale(1.025); } }
+    @keyframes card-enter { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.75,.25,1); }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
     @media (max-width: 900px) {
       .nav-links { gap: 13px; font-size: .76rem; }
       .hero { grid-template-columns: 1fr 1fr; min-height: 580px; }
@@ -396,9 +423,51 @@
         });
         planetCards.forEach((card) => {
           card.hidden = selected !== "all" && card.dataset.class !== selected;
+          card.classList.remove("is-entering");
+          if (!card.hidden) {
+            void card.offsetWidth;
+            card.classList.add("is-entering");
+          }
         });
       });
     });
+
+    const revealTargets = document.querySelectorAll(
+      ".facts, .section-heading, .planet-card, .sun-panel, .info-box"
+    );
+
+    if ("IntersectionObserver" in window) {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      revealTargets.forEach((target) => {
+        target.classList.add("reveal");
+        revealObserver.observe(target);
+      });
+    }
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!reduceMotion.matches && window.matchMedia("(pointer: fine)").matches) {
+      planetCards.forEach((card) => {
+        card.addEventListener("pointermove", (event) => {
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          card.style.setProperty("--tilt-x", `${(x * 5).toFixed(2)}deg`);
+          card.style.setProperty("--tilt-y", `${(y * -5).toFixed(2)}deg`);
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--tilt-x", "0deg");
+          card.style.setProperty("--tilt-y", "0deg");
+        });
+      });
+    }
   </script>
 </body>
 </html>

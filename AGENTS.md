@@ -21,6 +21,7 @@ Planetverse is a single-page informational landing site about the Sun and the ei
 - Keep the planet navigation anchors aligned with the corresponding planet section IDs.
 - The planet classification filters are interactive: when changing planet cards or classification labels, keep the filter categories and `data-class` values consistent.
 - Maintain semantic HTML, keyboard-accessible controls, useful accessible names, and the reduced-motion preference.
+- Keep smooth motion subtle and CSS-led: reveal sections with IntersectionObserver, preserve hover depth and 3D tilt only for fine pointers, and disable decorative motion under `prefers-reduced-motion`.
 - Keep edits focused on the request; do not rewrite unrelated content or introduce external assets/dependencies without a clear need.
 
 ## Validation
